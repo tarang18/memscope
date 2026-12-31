@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MemScope — C Memory & x86-64 Assembly Lab</title>
+  <meta name="description" content="Interactive C pointers, stack/heap visualizer, struct alignment packer, IEEE-754 bit inspector, and real GCC 16.2 + Ghidra 12.2 disassembly lab." />
+  <link rel="stylesheet" href="./styles/memscope.css" />
+</head>
+<body>
+  <div class="ms-app">
+    <header class="ms-topbar">
+      <div class="ms-brand">
+        <span class="ms-brand-dot" aria-hidden="true">▣</span>
+        <span>MemScope</span>
+        <span class="ms-badge ms-badge-blue">C &amp; x86-64 Lab</span>
+      </div>
+      <nav class="ms-tabs" id="ms-tabs" aria-label="Primary Views">
+        <button class="ms-tab active" data-tab="lab">Memory Lab</button>
+        <button class="ms-tab" data-tab="struct">Struct Packer</button>
+        <button class="ms-tab" data-tab="bits">Bit Inspector</button>
+        <button class="ms-tab" data-tab="gcc">Live GCC</button>
+      </nav>
+      <div class="ms-topbar-right">
+        <button id="ms-theme-toggle" class="ms-btn ms-btn-ghost" title="Toggle Dark / Light Mode">◐ Theme</button>
+      </div>
+    </header>
+
+    <div class="ms-shell">
+      <aside class="ms-sidebar" id="ms-sidebar">
+        <div class="ms-sidebar-label">Lessons</div>
+        <div id="ms-lesson-list"></div>
+        <div class="ms-sidebar-note">
+          Real binaries compiled with <strong>MinGW GCC 16.2</strong> and analyzed with <strong>Ghidra 12.2</strong> via REA.
+        </div>
+      </aside>
+
+      <main class="ms-main">
+        <section id="view-lab" class="ms-view"></section>
+        <section id="view-struct" class="ms-view" hidden></section>
+        <section id="view-bits" class="ms-view" hidden></section>
+        <section id="view-gcc" class="ms-view" hidden></section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

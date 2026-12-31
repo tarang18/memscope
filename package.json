@@ -1,0 +1,15 @@
+{
+  "name": "memscope-c-memory-lab",
+  "version": "1.0.0",
+  "description": "Interactive C Pointers, Struct Alignment, IEEE-754 Bit Inspector & Real x86-64 Assembly / Ghidra 12.2 Lab",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "build:disasm": "node scripts/extract-disasm.mjs",
+    "test": "node --test tests"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

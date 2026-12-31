@@ -1,0 +1,174 @@
+{
+  "generatedAt": "2026-12-31T10:18:53.370Z",
+  "compiler": "gcc (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r3) 16.2.0",
+  "lessons": {
+    "01_arrays_stride": {
+      "id": "01_arrays_stride",
+      "source": "#include <stdio.h>\n#include <stddef.h>\n\n/* Lesson 1: Contiguous stack arrays, pointer arithmetic, and byte stride */\nint sum_array(const int *arr, int count) {\n    int total = 0;\n    for (int i = 0; i < count; i++) {\n        total += *(arr + i);\n    }\n    return total;\n}\n\nint main(void) {\n    int nums[4] = {10, 20, 30, 40};\n    int *p = nums;          /* decays to &nums[0] */\n    int third = *(p + 2);   /* address = p + 2 * sizeof(int) = p + 8 */\n    int total = sum_array(nums, 4);\n    printf(\"third=%d total=%d\\n\", third, total);\n    return 0;\n}\n",
+      "builds": {
+        "O0": {
+          "file": "build/01_arrays_stride_O0.exe",
+          "bytes": 62559,
+          "sha256": "ca8064df37f811e268cacf018626551002676e1953a7ec073ea9b21fb05d34cf",
+          "stdout": "third=30 total=100",
+          "symbols": {
+            "sum_array": {
+              "intel": "0000000140001760 <sum_array>:\n   140001760:\t55                   \tpush   rbp",
+              "att": "0000000140001760 <sum_array>:\n   140001760:\t55                   \tpush   %rbp"
+            },
+            "main": {
+              "intel": "00000001400017ad <main>:\n   1400017ad:\t55                   \tpush   rbp",
+              "att": "00000001400017ad <main>:\n   1400017ad:\t55                   \tpush   %rbp"
+            }
+          }
+        },
+        "O2": {
+          "file": "build/01_arrays_stride_O2.exe",
+          "bytes": 61427,
+          "sha256": "983910f3e5cec5ebacb4d381cad413c98ebd885f3c7f527f83138dc4bb2c9e90",
+          "stdout": "third=30 total=100",
+          "symbols": {
+            "sum_array": {
+              "intel": "0000000140001760 <sum_array>:\n   140001760:\t85 d2                \ttest   edx,edx",
+              "att": "0000000140001760 <sum_array>:\n   140001760:\t85 d2                \ttest   %edx,%edx"
+            },
+            "main": {
+              "intel": "0000000140003420 <main>:\n   140003420:\t48 83 ec 28          \tsub    rsp,0x28",
+              "att": "0000000140003420 <main>:\n   140003420:\t48 83 ec 28          \tsub    $0x28,%rsp"
+            }
+          }
+        }
+      }
+    },
+    "02_pointers_double": {
+      "id": "02_pointers_double",
+      "source": "#include <stdio.h>\n\n/* Lesson 2: Pointers, double pointers, and mutating a caller's stack frame */\nvoid swap_ints(int *left, int *right) {\n    int tmp = *left;\n    *left = *right;\n    *right = tmp;\n}\n\nvoid retarget(int **slot, int *new_target) {\n    *slot = new_target;\n}\n\nint main(void) {\n    int a = 12;\n    int b = 99;\n    int *p = &a;\n    int **pp = &p;\n\n    swap_ints(&a, &b);   /* a becomes 99, b becomes 12 */\n    retarget(pp, &b);    /* p now points to b (12) */\n    **pp = 77;           /* mutates b through double indirection */\n\n    printf(\"a=%d b=%d *p=%d\\n\", a, b, *p);\n    return 0;\n}\n",
+      "builds": {
+        "O0": {
+          "file": "build/02_pointers_double_O0.exe",
+          "bytes": 62616,
+          "sha256": "510c72658e5cb313f2e4c40d597c7928a67006493dcfcbfe070356a795a3c690",
+          "stdout": "a=99 b=77 *p=77",
+          "symbols": {
+            "swap_ints": {
+              "intel": "0000000140001760 <swap_ints>:\n   140001760:\t55                   \tpush   rbp",
+              "att": "0000000140001760 <swap_ints>:\n   140001760:\t55                   \tpush   %rbp"
+            },
+            "retarget": {
+              "intel": "0000000140001795 <retarget>:\n   140001795:\t55                   \tpush   rbp",
+              "att": "0000000140001795 <retarget>:\n   140001795:\t55                   \tpush   %rbp"
+            },
+            "main": {
+              "intel": "00000001400017af <main>:\n   1400017af:\t55                   \tpush   rbp",
+              "att": "00000001400017af <main>:\n   1400017af:\t55                   \tpush   %rbp"
+            }
+          }
+        },
+        "O2": {
+          "file": "build/02_pointers_double_O2.exe",
+          "bytes": 61484,
+          "sha256": "b876c0d8aad5afe873ba1d5e01d9c71488a17dc3c49d69a8421700d06b9ff849",
+          "stdout": "a=99 b=77 *p=77",
+          "symbols": {
+            "swap_ints": {
+              "intel": "0000000140001760 <swap_ints>:\n   140001760:\t8b 01                \tmov    eax,DWORD PTR [rcx]",
+              "att": "0000000140001760 <swap_ints>:\n   140001760:\t8b 01                \tmov    (%rcx),%eax"
+            },
+            "retarget": {
+              "intel": "0000000140001770 <retarget>:\n   140001770:\t48 89 11             \tmov    QWORD PTR [rcx],rdx",
+              "att": "0000000140001770 <retarget>:\n   140001770:\t48 89 11             \tmov    %rdx,(%rcx)"
+            },
+            "main": {
+              "intel": "0000000140003410 <main>:\n   140003410:\t48 83 ec 28          \tsub    rsp,0x28",
+              "att": "0000000140003410 <main>:\n   140003410:\t48 83 ec 28          \tsub    $0x28,%rsp"
+            }
+          }
+        }
+      }
+    },
+    "03_structs_unions": {
+      "id": "03_structs_unions",
+      "source": "#include <stdio.h>\n#include <stdint.h>\n\n/* Lesson 3: Struct alignment/padding and overlapping union bytes */\nstruct PaddedRecord {\n    char tag;      /* offset 0, size 1 (+3 padding) */\n    int id;        /* offset 4, size 4 */\n    char flag;     /* offset 8, size 1 (+7 padding) */\n    double score;  /* offset 16, size 8 -> total 24 bytes */\n};\n\nstruct CompactRecord {\n    double score;  /* offset 0, size 8 */\n    int id;        /* offset 8, size 4 */\n    char tag;      /* offset 12, size 1 */\n    char flag;     /* offset 13, size 1 (+2 tail padding) -> total 16 bytes */\n};\n\nunion FloatBits {\n    float f;\n    uint32_t u32;\n    uint8_t bytes[4];\n};\n\nuint32_t inspect_float_bits(float value) {\n    union FloatBits box;\n    box.f = value;\n    return box.u32;\n}\n\nint main(void) {\n    struct PaddedRecord p = {'A', 42, 1, 9.5};\n    struct CompactRecord c = {9.5, 42, 'A', 1};\n    uint32_t bits = inspect_float_bits(1.5f);\n    printf(\"padded=%zu compact=%zu bits=0x%08x id=%d/%d\\n\",\n           sizeof(p), sizeof(c), bits, p.id, c.id);\n    return 0;\n}\n",
+      "builds": {
+        "O0": {
+          "file": "build/03_structs_unions_O0.exe",
+          "bytes": 62588,
+          "sha256": "554d0c06886bf14ee74177b187cfb94ce6607d53853597ef31e5ca0047713c9c",
+          "stdout": "padded=24 compact=16 bits=0x3fc00000 id=42/42",
+          "symbols": {
+            "inspect_float_bits": {
+              "intel": "0000000140001760 <inspect_float_bits>:\n   140001760:\t55                   \tpush   rbp",
+              "att": "0000000140001760 <inspect_float_bits>:\n   140001760:\t55                   \tpush   %rbp"
+            },
+            "main": {
+              "intel": "0000000140001780 <main>:\n   140001780:\t55                   \tpush   rbp",
+              "att": "0000000140001780 <main>:\n   140001780:\t55                   \tpush   %rbp"
+            }
+          }
+        },
+        "O2": {
+          "file": "build/03_structs_unions_O2.exe",
+          "bytes": 61456,
+          "sha256": "93b6a66aa4db6e7b238ce8d0889d9b487e570434d1a46e8123634f363a7afc4c",
+          "stdout": "padded=24 compact=16 bits=0x3fc00000 id=42/42",
+          "symbols": {
+            "inspect_float_bits": {
+              "intel": "0000000140001760 <inspect_float_bits>:\n   140001760:\t66 0f 7e c0          \tmovd   eax,xmm0",
+              "att": "0000000140001760 <inspect_float_bits>:\n   140001760:\t66 0f 7e c0          \tmovd   %xmm0,%eax"
+            },
+            "main": {
+              "intel": "0000000140003400 <main>:\n   140003400:\t48 83 ec 38          \tsub    rsp,0x38",
+              "att": "0000000140003400 <main>:\n   140003400:\t48 83 ec 38          \tsub    $0x38,%rsp"
+            }
+          }
+        }
+      }
+    },
+    "04_recursion_heap": {
+      "id": "04_recursion_heap",
+      "source": "#include <stdio.h>\n#include <stdlib.h>\n\n/* Lesson 4: Recursive stack frames vs heap allocation (malloc/free) */\nint factorial(int n) {\n    if (n <= 1) {\n        return 1;\n    }\n    return n * factorial(n - 1);\n}\n\nint *alloc_sequence(int count) {\n    int *buf = (int *)malloc((size_t)count * sizeof(int));\n    if (!buf) {\n        return NULL;\n    }\n    for (int i = 0; i < count; i++) {\n        buf[i] = (i + 1) * 10;\n    }\n    return buf;\n}\n\nint main(void) {\n    int f = factorial(4);\n    int *heap = alloc_sequence(3);\n    if (!heap) {\n        return 1;\n    }\n    printf(\"fact=%d heap[2]=%d\\n\", f, heap[2]);\n    free(heap);\n    heap = NULL;\n    return 0;\n}\n",
+      "builds": {
+        "O0": {
+          "file": "build/04_recursion_heap_O0.exe",
+          "bytes": 62630,
+          "sha256": "0e7b4712d2a1b0973ead48cd9b49ab2e0ead2e3d78e4827dc38858b889594351",
+          "stdout": "fact=24 heap[2]=30",
+          "symbols": {
+            "factorial": {
+              "intel": "0000000140001760 <factorial>:\n   140001760:\t55                   \tpush   rbp",
+              "att": "0000000140001760 <factorial>:\n   140001760:\t55                   \tpush   %rbp"
+            },
+            "alloc_sequence": {
+              "intel": "000000014000178f <alloc_sequence>:\n   14000178f:\t55                   \tpush   rbp",
+              "att": "000000014000178f <alloc_sequence>:\n   14000178f:\t55                   \tpush   %rbp"
+            },
+            "main": {
+              "intel": "0000000140001801 <main>:\n   140001801:\t55                   \tpush   rbp",
+              "att": "0000000140001801 <main>:\n   140001801:\t55                   \tpush   %rbp"
+            }
+          }
+        },
+        "O2": {
+          "file": "build/04_recursion_heap_O2.exe",
+          "bytes": 61498,
+          "sha256": "43a44b4e314515e035174839fe9868eaf1c02ba6b4967ea2f36f7f4217d71a3b",
+          "stdout": "fact=24 heap[2]=30",
+          "symbols": {
+            "factorial": {
+              "intel": "0000000140001760 <factorial>:\n   140001760:\tb8 01 00 00 00       \tmov    eax,0x1",
+              "att": "0000000140001760 <factorial>:\n   140001760:\tb8 01 00 00 00       \tmov    $0x1,%eax"
+            },
+            "alloc_sequence": {
+              "intel": "0000000140001780 <alloc_sequence>:\n   140001780:\t56                   \tpush   rsi",
+              "att": "0000000140001780 <alloc_sequence>:\n   140001780:\t56                   \tpush   %rsi"
+            },
+            "main": {
+              "intel": "0000000140003470 <main>:\n   140003470:\t48 83 ec 28          \tsub    rsp,0x28",
+              "att": "0000000140003470 <main>:\n   140003470:\t48 83 ec 28          \tsub    $0x28,%rsp"
+            }
+          }
+        }
+      }
+    }
+  }
+}
