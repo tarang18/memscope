@@ -1,49 +1,49 @@
-# MemScope — Interactive C Memory & x86-64 Assembly Lab
+# MemScope
 
-> A zero-dependency, offline-first visual debugger and binary-inspection lab for learning **C pointers, stack/heap memory, struct alignment, IEEE-754 bit representation, and real x86-64 assembly**—backed by real **MinGW GCC 16.2** builds and **Ghidra 12.2** decompilation evidence extracted with [REA](https://github.com/morluto/rea).
+Local C11 memory and x86-64 disassembly lab built with Node.js (zero npm dependencies), ES modules, and SVG rendering. Lessons compile with MinGW GCC 16.2 (`-O0` and `-O2`), extract real disassembly with `objdump`, and include Ghidra 12.2 decompiler output verified by SHA-256 via [REA](https://github.com/morluto/rea).
 
-![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
-![Zero Dependencies](https://img.shields.io/badge/dependencies-zero-success.svg)
-![Toolchain](https://img.shields.io/badge/toolchain-GCC%2016.2%20%2B%20Ghidra%2012.2-informational.svg)
+![MemScope running locally showing struct alignment and x86-64 assembly](docs/images/prototype-memscope.png)
 
-## Prototype Preview
+## What is included
 
-![MemScope interactive C memory and x86-64 assembly lab](docs/images/prototype-memscope.png)
+- **Four C11 lessons** (`c-lessons/`):
+  1. `01_arrays_stride.c` - contiguous stack arrays, pointer decay, and `sizeof(int)` stride
+  2. `02_pointers_double.c` - pass-by-pointer `swap_ints`, `int **`, and caller stack mutation
+  3. `03_structs_unions.c` - struct padding (`24 B` vs `16 B` reordered) and overlapping union bytes (`1.5f` = `0x3fc00000`)
+  4. `04_recursion_heap.c` - recursive stack frames (`factorial(4)`) and `malloc`/`free` heap blocks
+- **Real disassembly (`-O0` vs `-O2`, Intel / AT&T):** extracted from compiled binaries with `objdump`, with inline explanations for 37 common x86-64 mnemonics.
+- **Ghidra 12.2 decompilation:** checked-in evidence in `data/ghidra-evidence.json` anchored with binary SHA-256 digests and REA Evidence IDs.
+- **Step debugger & pointer arrows:** step forward/back, play, reset, stdout preview, and short quiz per lesson.
+- **Struct Packer:** add, remove, and reorder fields (`char`, `short`, `int`, `float`, `double`, `void *`) or auto-pack to compare padding bytes and emit C definitions.
+- **IEEE-754 Inspector:** inspect sign, exponent, mantissa bits, hex, and little- vs big-endian byte layout for any 32-bit float or int.
+- **Static-only GCC sandbox:** runs `gcc -c` (`-O0` / `-O2`) + `objdump` on user snippets without executing output binaries, bound to `127.0.0.1` with `Host`/`Origin` checks and a strict CSP.
 
-## Features
-- **Interactive Memory Lab (4 Verified C11 Lessons):**
-  1. `01_arrays_stride.c` — Contiguous stack arrays, pointer decay, and `+4`-byte `int` stride
-  2. `02_pointers_double.c` — Pass-by-pointer `swap_ints`, double pointers (`int **`), and caller-frame mutation
-  3. `03_structs_unions.c` — Struct padding (`24B` vs `16B` reordered) & overlapping union bytes (`1.5f` → `0x3fc00000`)
-  4. `04_recursion_heap.c` — Recursive stack frames (`factorial(4)`) + dynamic `malloc`/`free` heap blocks
-- **Real x86-64 Assembly (`-O0` vs `-O2`, Intel vs AT&T):** extracted directly via `objdump` from compiled binaries, with hover explanations for 37 common mnemonics (`mov`, `lea`, `imul`, `movsxd`, `movss`, `call`, `ret`, etc.).
-- **Real Ghidra 12.2 Decompiled C:** anchored with SHA-256 digests and REA Evidence IDs (`data/ghidra-evidence.json`).
-- **Animated SVG Pointer Arrows & Step Playback:** Step Back / Play / Step Forward / Reset with stdout preview and per-lesson self-check quiz.
-- **Struct Alignment Packer:** Add, remove, and reorder fields (`char`, `short`, `int`, `float`, `double`, `void *`) or click **Auto-Pack** to watch padding bytes disappear, with live efficiency metrics and generated C code.
-- **IEEE-754 Float / Int32 Bit & Endianness Inspector:** Edit any float or integer and inspect all 32 bits (`1 sign | 8 exponent | 23 mantissa`), hex, and little-endian vs big-endian byte layout in real time.
-- **Safe Live GCC Sandbox:** Compile any C11 snippet statically (`gcc -c -O0/-O2` + `objdump`) without executing untrusted binaries, bound strictly to `127.0.0.1`.
+## Run locally
 
-## Quick Start
+Requires Node.js 20+:
+
 ```bash
 npm start
 ```
-Open **http://127.0.0.1:4188**.
 
-## Rebuilding Disassembly from Source
+Open `http://127.0.0.1:4188`.
+
+## Rebuild disassembly
+
 Requires MinGW-W64 `gcc` and `objdump` on `PATH`:
+
 ```bash
 npm run build:disasm
 ```
 
-## Running Tests
+## Tests
+
 ```bash
 npm test
 ```
 
-## Resume / Portfolio Highlights
-- Built a zero-dependency full-stack educational lab (`Node.js` HTTP + ES Modules + SVG renderer) visualizing x86-64 Windows ABI calling conventions (`RCX`/`RDX`/`XMM0`), stack frames, double indirection, struct padding, and IEEE-754 bit layout.
-- Automated multi-optimization (`-O0`/`-O2`) GCC 16.2 compilation and `objdump` symbol extraction paired with SHA-256-verified Ghidra 12.2 decompilation artifacts via REA.
-- Designed a sandboxed static-only compile-and-disassemble endpoint (`gcc -c`, no binary execution, loopback `Host`/`Origin` CSRF/DNS-rebinding guards, strict CSP).
+Runs `node --test tests/lab.test.mjs`.
 
 ## License
+
 [MIT](LICENSE)
