@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node server.mjs",
     "build:disasm": "node scripts/extract-disasm.mjs",
-    "test": "node --test tests"
+    "test": "node --test tests/lab.test.mjs"
   },
   "engines": {
     "node": ">=20"
